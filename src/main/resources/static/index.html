@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATM</title><style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;background:#f4f5f7;color:#20242a}
+.card{background:#fff;padding:24px;border-radius:14px;margin:16px 0;box-shadow:0 3px 16px #0001}
+input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #ccd1d8}input{width:100%;box-sizing:border-box;margin:6px 0 10px}button{cursor:pointer;background:#20242a;color:#fff;border:0;margin:3px}
+.hidden{display:none}.balance{font-size:32px;font-weight:700}.error{color:#b42318}.ok{color:#16734a}li{margin:6px 0}
+</style></head><body>
+<h1>ATM</h1>
+<div class="card" id="login"><h2>Login</h2><input id="name" placeholder="Customer name"><button onclick="login()">Login</button></div>
+<div class="card hidden" id="account"><div id="who"></div><p class="balance">$<span id="bal">0.00</span></p>
+<h3>Transaction</h3><input id="amount" placeholder="Amount"><button onclick="deposit()">Deposit</button><button onclick="withdraw()">Withdraw</button>
+<h3>Transfer</h3><input id="target" placeholder="Target customer"><button onclick="transfer()">Transfer</button>
+<h3>Obligations</h3><ul id="debts"></ul><button onclick="logout()">Logout</button></div>
+<div class="card"><strong id="msg"></strong></div>
+<script>
+async function api(url,opts={}){let r=await fetch(url,{headers:{'Content-Type':'application/json'},...opts});let d=await r.json();if(!r.ok)throw Error(d.message||'Request failed');return d}
+function amt(){return document.getElementById('amount').value}
+function show(d){document.getElementById('login').classList.add('hidden');document.getElementById('account').classList.remove('hidden');document.getElementById('who').textContent='Customer: '+d.customer;document.getElementById('bal').textContent=d.balance;let ul=document.getElementById('debts');ul.innerHTML='';d.owed.forEach(x=>{let l=document.createElement('li');l.textContent='You owe '+x.otherCustomer+': $'+x.amount;ul.append(l)});d.owedTo.forEach(x=>{let l=document.createElement('li');l.textContent=x.otherCustomer+' owes you: $'+x.amount;ul.append(l)});if(!ul.children.length)ul.innerHTML='<li>No outstanding obligations.</li>'}
+function msg(t,e=false){let m=document.getElementById('msg');m.textContent=t;m.className=e?'error':'ok'}
+async function login(){try{let d=await api('/api/atm/login',{method:'POST',body:JSON.stringify({name:document.getElementById('name').value})});show(d);msg('Welcome, '+d.customer+'!')}catch(e){msg(e.message,true)}}
+async function action(url,body,text){try{let d=await api(url,{method:'POST',body:JSON.stringify(body)});show(d);msg(text)}catch(e){msg(e.message,true)}}
+function deposit(){action('/api/atm/deposit',{amount:amt()},'Deposit processed')}
+function withdraw(){action('/api/atm/withdraw',{amount:amt()},'Withdrawal processed')}
+function transfer(){action('/api/atm/transfer',{target:document.getElementById('target').value,amount:amt()},'Transfer processed')}
+async function logout(){try{let d=await api('/api/atm/logout',{method:'POST'});document.getElementById('login').classList.remove('hidden');document.getElementById('account').classList.add('hidden');msg(d.message)}catch(e){msg(e.message,true)}}
+</script></body></html>
