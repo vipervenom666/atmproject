@@ -1,35 +1,50 @@
-# ATM — Spring Boot
+# ATM — Spring Boot Full Stack Assignment
 
-Spring Boot REST ATM simulation with a small browser UI.
+A simple ATM simulation built with Java 21 and Spring Boot.
 
-## Run
+The application provides a RESTful backend implementing the required ATM operations, together with a lightweight browser-based interface for interacting with the system.
+
+## Features
+
+The application supports:
+
+- Customer login
+- Automatic customer creation on first login
+- Deposits
+- Withdrawals
+- Transfers between customers
+- Partial transfers when the sender has insufficient funds
+- Debt tracking between customers
+- Automatic debt repayment when the debtor deposits money
+- Logout
+- Input validation
+- Global exception handling
+- Unit tests for core business logic
+- Clean in-memory state for every application invocation
+
+## Technology Stack
+
+- Java 21
+- Spring Boot
+- Spring Web
+- Spring Validation
+- Maven
+- JUnit 5
+- HTML / CSS / JavaScript
+- In-memory data storage
+
+No external database is required.
+
+## Prerequisites
+
+The assignment environment requires:
+
+- Java 21 or later
+- A terminal / command line
+
+The project includes the Maven Wrapper, so Maven does not need to be installed separately.
+
+Verify Java:
+
 ```bash
-./start.sh
-```
-Open http://localhost:8080
-
-## API
-POST /api/atm/login
-POST /api/atm/deposit
-POST /api/atm/withdraw
-POST /api/atm/transfer
-POST /api/atm/logout
-GET /api/atm/account
-
-## Architecture
-Browser → REST Controller → ATM Service → Domain → In-memory repository
-
-The application deliberately uses in-memory state so every process starts clean.
-
-## Business rules
-- Login creates a customer if absent.
-- Withdrawals cannot exceed balance.
-- Transfers may exceed balance; the unavailable remainder becomes a debt.
-- Deposits settle debts before increasing the customer's balance.
-- If the target owes the current customer, a transfer reduces that debt, matching the supplied example.
-- Transfer targets must already exist.
-- Self-transfers are rejected.
-- Money supports at most two decimal places.
-
-## Production considerations
-A real banking system would need persistent storage, transactions, authentication/authorization, concurrency controls, audit trails, idempotency, and observability.
+java -version
